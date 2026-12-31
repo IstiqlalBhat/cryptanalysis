@@ -62,6 +62,28 @@ Nordic pc-nrfutil (archived, DFU signer lineage), ethers.js **v5.x**
    wallets and an undeclared import inside an **Apple** server library —
    invisible to dependency scanners, present in signing loops.
 
+## Drill-down: MetaMask extension (lockfile-verified topology, 2026-12-31)
+
+From `yarn.lock` @ main (parsed in-session): elliptic **6.6.1** resolved via
+12 consumers — `@metamask/auth-network-utils` (^6.6.1, DUAL-STACK: noble
+^1.9.7 also present in same controller), `@ethersproject/signing-key`
+(exact 6.6.1), `@toruslabs/eccrypto`+`metadata-helpers`, `@walletconnect/utils`,
+`gridplus-sdk`, `secp256k1`, `tiny-secp256k1`, `create-ecdh`, `browserify-sign`
+(via crypto-browserify devDep + node-stdlib-browser). Main vault/SRP/passkey/
+backup controllers ride **@noble/curves** (27 consumers) — healthy.
+
+**Activation verdict (width-analysis):** the K-side defect
+(CVE-2025-14505) requires DRBG draws *longer than* the curve's
+order-bit-length — i.e. P-521 (66-byte draws vs 521-bit n) or 224-family.
+MetaMask's main flows are secp256k1 + 32-byte keccak (draw length = n bytes
+exactly; RFC6979 needs no shift) ⇒ **defect resident but DORMANT on main
+flows**. Realistic activation niches, ranked: (1) third-party Snaps
+executing their own bundled crypto inside the extension
+(snap-site templates demonstrably carry crypto-browserify); (2) satellite
+stacks (Torus/social-login, WalletConnect partners, GridPlus companions)
+forming cross-backend pairs on shared documents; (3) future code drift
+adopting wider-width curves through polyfilled crypto.
+
 ## Method & caveats
 
 Public manifests, repo code-search, registry APIs, dependents-page crawls;
