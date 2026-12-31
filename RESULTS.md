@@ -184,3 +184,37 @@ Chasing Lemma L2 exposed three successive statistical truths:
 - `proof/verify_theorem.py` — the tableau runner
 - `proof/lemma_L1a.py`, `proof/lemma_L2.py` — standalone obligations
 - `THEOREM.md` — statement + lemma map + scope honesty
+
+
+### 7.3 Anatomy of the gamma-phenomenon — structural derivation (think-tank round)
+
+Deep-dive derivation, prompted by demanding a closed form for gamma(k):
+
+**(a) The dichotomy theorem (derived).** On anomalous E/F_p the descent
+z([p]T~) reads the FORMAL E_1-component of the chosen lift, *not* the
+torsion component carrying the DLP (because [p] kills the torsion coset
+outright: [p]tau = O). Corollaries, all measured-consistent:
+  (i) walking in Q_p multiplies the formal component linearly ->
+      alpha([m]G~) = m*alpha(G~) exactly (the 12/12 verification);
+  (ii) any lift that is re-derived from the F_p reduction imports a
+      lift-dependent formal perturbation delta_k in E_1 (measured: val 1),
+      which mutates the readout units — the gamma(k) corruption;
+  (iii) the correct DLP-carrier is the TORSION lift (canonical/Serre-Tate
+      style), which is precisely what canonical-lift machinery (Satoh
+      AGM/series) constructs in the literature.
+
+**(b) Confound admission (engine pathology).** The stress referee found
+[p]-distributivity excursions at exactly val -2 magnitude in my Q_p engine
+for generic mixed-lift pairs (while pristine on the walked cone, 75/75
+batteries). Therefore part of the measured gamma-chaos may be engine-shadow,
+part genuine lift-mathematics; the two are entangled at this engine's
+precision discipline. Honest status of the gamma law: PARTIALLY EXPLAINED
+(the dichotomy is solid; the exact unit law awaits either a
+precision-canonical engine or canonical-lift treatment).
+
+**(c) The salvage principle (why it still stands at 15/15).** The
+gamma-table attack owes its verified perfection to MECHANISM-INDEPENDENCE:
+whatever mixture of lift-mathematics and engine pathology generates the
+naive descent value eta, eta is a deterministic function of public data,
+hence invertible by table. Robustness through ignorance — the correct
+engineering reflex when the science is unsettled.
