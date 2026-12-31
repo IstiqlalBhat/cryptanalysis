@@ -1,10 +1,29 @@
 # Cryptanlysis
 
-**From-scratch elliptic-curve cryptanalysis lab** — stdlib-only Python
-implementations of the classical mathematical fault-classes of ECC, each
-verified end-to-end against public keys. Grew, in one session, into:
-a **proven formal-group theorem**, an **executable cascade theorem**, and a
-**reference key-recovery exploit** for a live npm vulnerability.
+**Educational reference implementations** — a from-scratch elliptic-curve
+cryptanalysis lab in stdlib-only Python, mapping the classical mathematical
+fault-classes of ECC. Each technique is verified end-to-end against public
+keys, and the session that built it culminated in a proven formal-group
+theorem, an executable cascade theorem, and a reference key-recovery
+exploit for a live npm vulnerability.
+
+## Security considerations — READ BEFORE USING ANYTHING HERE
+
+This is **educational/reference code, not for securing real systems**:
+
+- **No side-channel resistance whatsoever** — naive field inversions,
+  dictionary-driven BSGS, non-constant-time scalar multiplication.
+  Timing/power/EM attackers will feast; production libraries spend most
+  of their code on exactly this hardening (constant-time ladders,
+  Montgomery inversion, blinded scalars) which is deliberately absent here.
+- **Unaudited, freshly written, 9+ engine bugs found & fixed during
+  development** — normal for research code, unacceptable in production.
+- **Toy parameter scale** — attacks demonstrate on 16–60-bit curves.
+  Mechanism-faithful; scale-faithful to nothing real.
+- **DO NOT** copy these routines into wallets, firmware, protocols, or
+  any system protecting value or privacy. For production use maintained,
+  audited, constant-time libraries (@noble/curves, libsecp256k1, BoringSSL,
+  wolfSSL-after-fixes, RustCrypto-ecdsa et al.).
 
 ## What this is — and is not
 
@@ -18,8 +37,8 @@ It then escalated, honestly: the three fault classes were broken live,
 the anomalous-class campaign surfaced an unexplained corruption phenomenon,
 and working backward through exact p-adic arithmetic produced — and then
 **proved** — a small new structural law (see DISCOVERY.md / PROOF_OF_LAW.md).
-**No production-ready crypto lives here.** All deployment-facing findings
-are responsibly disclosed with defender guidance.
+All deployment-facing findings are responsibly disclosed with defender
+guidance; nothing here should secure real systems (see considerations above).
 
 ## Layout
 
