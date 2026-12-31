@@ -40,7 +40,7 @@ def hybrid_mov_break(pbits_lo, pbits_hi, mtop, seed, trials=6):
             q = rng.choice([3,5,7,11,13,17,19,23,29,31,37,41,43,47,53,59,61,67])
             if M.bit_length() + q.bit_length() <= mtop: M *= q
         pc = 2*M - 1
-        if is_prime(pc) and pbits_lo <= pc < pbits_hi: break
+        if is_prime(pc) and 2**pbits_lo <= pc < 2**pbits_hi: break
     pp = pc; N = pp + 1
     fac, left = factor_small(N, limit=2**18)
     assert not left
@@ -81,7 +81,7 @@ def hybrid_mov_break(pbits_lo, pbits_hi, mtop, seed, trials=6):
                 key = cur
                 if key not in tbl: tbl[key] = j
                 cur = Ep.add(cur, Pq)
-            ramp = Ep.mul(m % pe, Pq) if pe > 1 else None
+            ramp = Ep.mul((pe-(m%pe))%pe, Pq) if pe > 1 else None   # -m*Pq: giant steps must SUBTRACT
             gam = Qq; got = None
             for i2 in range(m+2):
                 if gam in tbl:

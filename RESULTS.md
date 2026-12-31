@@ -97,3 +97,26 @@ directly confirmed and continues shrinking as fields grow.)*
 Items 1–5 constitute a compact, executable caution: pairing arithmetic punishes
 silent grammatical mixing with plausible garbage; batteries (bilinearity,
 membership, offset-independence) are the only trustworthy ground truth.
+
+
+## 5. Post-publication hardening (same session)
+
+Two residual defects surfaced during the scale-up campaign and were
+exterminated with full root-cause forensics:
+
+8. **Unit confusion in the capacity harness**: bit-width parameters
+   (e.g. 13) were compared directly against prime *values*
+   (`13 <= pc < 15`) instead of powers (`2**13 <= pc < 2**15`) — the
+   construction loop spun forever, masquerading as a "slow computation".
+   Lesson: measure loops with watchdogs before blaming the mathematics.
+9. **Giant-step sign in curve-side BSGS**: the additive walk advanced
+   `+m*P` where the decomposition demands `−m*P` (the multiplicative
+   sibling got this right via `gen**(pe−m)`). Signature of the defect:
+   systematic ±2 errors in 2-primary legs only — the same fingerprint
+   that the final-exponent compression had shown in the pre-hybrid era.
+
+With both fixes: **hybrid MOV breaker, perfect score 23/23 verified
+breaks** across p ≈ 2^14 … 2^18 (avg pairing 0.06–1.06 s, solve ≈ 0.1 ms).
+
+Pairing engine gained offset prevalidation + reuse (offset-independence
+makes any valid offset eternal), eliminating retry storms.

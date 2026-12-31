@@ -79,23 +79,51 @@ def rescued_f(E, N, P_int, X):
     return num, den
 
 def rescued_tate(E, N, P_int, Q_int, Ghelper, Ec2, rng, tries=300):
-    """t(P, phi(Q)) via rescued f with offsets in phi(<G>) (outside supports)."""
+    """t(P, phi(Q)) via rescued f with offsets in phi(<G>) (outside supports).
+    Cheap prevalidation of poles/contacts BEFORE launching the O(N) chain;
+    good offsets cached and reused (pairing is offset-independent)."""
     pp = E.p
     FE = (pp*pp - 1)//N
     PHI_G = (F2(-Ghelper[0]), F2(0, Ghelper[1]))
     X0 = (F2(-Q_int[0]), F2(0, Q_int[1]))
-    for _ in range(tries):
-        j = rng.randrange(1, N)
-        S = Ec2.mul(j, PHI_G)
-        if S is None: continue
+    cache = getattr(rescued_tate, '_offset_cache', {})
+    key = pp
+    good = cache.get(key, [])
+    def valid_point_pair(Xs, S):
+        # pole/contact prescreen: affine, off verticals-through-P, not ±P
+        if S is None or Xs is None: return False
+        if S == (F2(P_int[0]), F2(P_int[1])) or S == (F2(P_int[0]), F2(-P_int[1])):
+            return False
+        if Xs == (F2(P_int[0]), F2(P_int[1])) or Xs == (F2(P_int[0]), F2(-P_int[1])):
+            return False
+        if S[0] == F2(P_int[0]) or Xs[0] == F2(P_int[0]): return False
+        if S[1].is0() or Xs[1].is0(): return False
+        return True
+    for S in good:
         Xs = Ec2.add(X0, S)
-        if Xs is None: continue
+        if not valid_point_pair(Xs, S): continue
         try:
             n1, d1 = rescued_f(E, N, P_int, Xs)
             n2, d2 = rescued_f(E, N, P_int, S)
             if n1.is0() or d1.is0() or n2.is0() or d2.is0(): continue
             val = f2pow((n1*d2)*(d1*n2).inv(), FE)
             if not val.is0(): return val
+        except (ValueError, ZeroDivisionError):
+            continue
+    for _ in range(tries):
+        j = rng.randrange(1, N)
+        S = Ec2.mul(j, PHI_G)
+        if not valid_point_pair(Ec2.add(X0, S), S): continue
+        Xs = Ec2.add(X0, S)
+        try:
+            n1, d1 = rescued_f(E, N, P_int, Xs)
+            n2, d2 = rescued_f(E, N, P_int, S)
+            if n1.is0() or d1.is0() or n2.is0() or d2.is0(): continue
+            val = f2pow((n1*d2)*(d1*n2).inv(), FE)
+            if not val.is0():
+                cache.setdefault(key, []).append(S)
+                rescued_tate._offset_cache = cache
+                return val
         except (ValueError, ZeroDivisionError):
             continue
     raise RuntimeError('rescued_tate degenerate')
