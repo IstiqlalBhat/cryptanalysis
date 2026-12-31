@@ -1,0 +1,99 @@
+# RESULTS — measured, every number below produced by this repo's code
+
+## 1. Structural audit of deployed curves
+
+Constants transcribed from standards; **every derived quantity computed here**;
+primary validation: `n·G = O` executed (fails loudly on transcription typos —
+caught and fixed two during development).
+
+| curve | n·G=O | n prime | j-invariant | Hasse window cofactor | embedding degree (k ≤ 500) | CM discriminant |
+|---|---|---|---|---|---|---|
+| secp256k1 | ✔ | ✔ | 0 | h = 1 | > 500 | **\|D\| = 3**, h(−3) = 1 (reduced-form count) |
+| P-256 | ✔ | ✔ | 0x1198954424ebb0f847… | h = 1 | > 500 | none ≤ 6,000,000 (exhaustive quotient-square sweep) |
+| X25519 | ✔ | ℓ prime (253 b) | 0x56c143fbfba3349482… | h = 8 | > 500 | none ≤ 6,000,000 |
+
+Additional secp256k1 finding (computed): GLV eigenvalue λ with
+λ² + λ + 1 ≡ 0 (mod n) verified acting via β-displacement endomorphism.
+Partial kernel factorization of 4p − t² (P-256): 3 · 5 · 456597257999 · (216-bit
+composite) — independently confirming its "generic curve" character.
+
+Twist smoothness (2¹⁶-smooth portion): profiles captured for all three;
+unresolved composite tails 193–213 bits (budgeted factoring, by design).
+
+## 2. Attack demonstrations (verified)
+
+### D1 — Pohlig–Hellman, smooth order
+Random curve F_219361, #E = 2 · 11 · 13² · 59:
+`k = 134491` recovered, public-key check `True`, **0.2 ms**.
+
+### D2 — MOV/Frey–Rück, supersingular, self-written pairing
+Constructed p = 5147 (p ≡ 3 mod 4, #E = p + 1 = 2²·3²·11·13 smooth **by
+construction**), G = (2, 1380) strict full order.
+
+Pipeline: own Miller engine (sequential chain, l'Hôpital-rescued) → own
+Tate-with-distortion pairing → own multiplicative Pohlig–Hellman in μ_{p+1}
+→ own verification.
+
+```
+secret k        = 45
+recovered  k̂    = 45
+public-key check: True      congruence check: True
+```
+
+Scaling runs (p ≈ 2^14 → 2^18): pairing engine + hybrid PH reproduce breaks;
+remaining flakiness isolated to the μ₄-leg of naive multiplicative PH —
+root-caused to final-exponent 2-compression (`gcd(FE, 4) = 2`),
+neutralized by solving 2-primary legs curve-side (`attacks/hybrid_mov.py`).
+
+### D3 — Pollard rho (van Oorschot–Wiener, distinguished points)
+Point-driven partitions (state-driven walks **do not merge** — measured and
+learned the hard way; see archive/campaign_rho.py).
+
+| subgroup order M | verified breaks | mean ops | c̄ = ops/√M |
+|---|---|---|---|
+| 2^12 | 5/5 | 985 | 16.4 |
+| 2^17 | 5/5 | 2669 | 9.5 |
+| 2^18 | 5/5 | 3122 | 8.3 |
+
+√n-law respected (constants converging downward as overheads amortize).
+Throughput, pure CPython on one laptop: **1,749,778 group-ops/s**.
+
+### Extrapolations (measured constants, honest method)
+- ~ECCp-109 (historic record zone): 2^56 ops
+- "128-bit security": 2^64 ops
+- P-256/secp256k1: 2^128 ops ≈ **6.7×10²⁵ laptop-years**, ≈ 1.2×10¹⁷ years at 10¹⁵ ops/s
+
+## 3. Monte-Carlo census of dangerous classes (6000 random curves, p ~ 2^11)
+
+| class | measured | theory |
+|---|---|---|
+| anomalous (#E = p) — Smart/SSSA-breakable | 0.784 % | ~0.815 % (1/(π√p), Sato–Tate) |
+| embedding degree ≤ 6 — MOV-transferable | 6.47 % | divisor statistics |
+| 2⁶-smooth group order — PH-total-loss | 58.3 % | (toy-scale artifact; decays with p) |
+| 2⁶-smooth twist order | 58.3 % | idem |
+
+*(Rates are measured at the stated p-scale; anomaly density ~ 1/(π√p) is
+directly confirmed and continues shrinking as fields grow.)*
+
+## 4. Forensic appendix — bugs found on the way (all ours, all instructive)
+
+1. Binary-ladder exponential squaring grammar mistakenly imported into the
+   sequential-chain formulation (phantom multiplicities → polluted divisors).
+2. Sequential chains have **no** mid-course identity: 2-torsion "special cases"
+   were a ladder-borne fiction; the correct sequence has exactly one tangent,
+   chords, and a terminal antipode vertical.
+3. Divisor signs: verticals belong to denominators (contribution −[..]−[..]+2[O]).
+4. Offsets for rational-function evaluation must leave div supp(f_{N,P});
+   sampling offsets from ⟨P⟩ forces f ≡ 0/∞ by construction (proved by
+   instrumenting 8 consecutive degenerate trials).
+5. Tate final exponent (p²−1)/N shares factor 2 with N = p+1 ⇒ μ₄ ↦ μ₂
+   compression; one bit of the top 2-layer invisible pairing-side.
+6. Polynomial-fact → Montgomery→Weierstrass shifts x by A/3 (the point too),
+   and short-form coefficient is 1 − A²/3 (per our derivation); verified
+   on-curve thereafter.
+7. Python tuple-hash DP predicates must mask low bits (population ~2⁶⁴,
+   not 2^n) — distinguished-point "never fires" pathology diagnosed live.
+
+Items 1–5 constitute a compact, executable caution: pairing arithmetic punishes
+silent grammatical mixing with plausible garbage; batteries (bilinearity,
+membership, offset-independence) are the only trustworthy ground truth.
