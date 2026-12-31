@@ -1,4 +1,4 @@
-# Cryptanlysis
+# Cryptanalysis
 
 **Educational reference implementations** — a from-scratch elliptic-curve
 cryptanalysis lab in stdlib-only Python, mapping the classical mathematical
