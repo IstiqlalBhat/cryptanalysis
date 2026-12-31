@@ -1,0 +1,73 @@
+{
+ "rows": [
+  {
+   "root": "browserify-sign",
+   "weekly": 9368041,
+   "nodes": 29,
+   "vulns": {
+    "elliptic": [
+     "6.6.1"
+    ]
+   }
+  },
+  {
+   "root": "ethereum-cryptography",
+   "weekly": 4467931,
+   "nodes": 7,
+   "vulns": {}
+  },
+  {
+   "root": "@metamask/utils",
+   "weekly": 5271184,
+   "nodes": 23,
+   "vulns": {}
+  },
+  {
+   "root": "eth-lib",
+   "weekly": 573292,
+   "nodes": 19,
+   "vulns": {
+    "elliptic": [
+     "6.6.1"
+    ]
+   }
+  },
+  {
+   "root": "web3-utils",
+   "weekly": 1341489,
+   "nodes": 13,
+   "vulns": {}
+  },
+  {
+   "root": "ssh2",
+   "weekly": 21864766,
+   "nodes": 5,
+   "vulns": {}
+  },
+  {
+   "root": "jsonwebtoken-family-lite",
+   "weekly": null,
+   "nodes": 1,
+   "vulns": {}
+  },
+  {
+   "root": "bitcoinjs-lib",
+   "weekly": 671120,
+   "nodes": 9,
+   "vulns": {}
+  },
+  {
+   "root": "tiny-secp256k1",
+   "weekly": 480430,
+   "nodes": 2,
+   "vulns": {}
+  }
+ ],
+ "totals": {
+  "all_roots": 44038253,
+  "vuln_reachable": 9941333,
+  "elliptic_weekly_direct": 12046900
+ },
+ "method": "BFS depth-2, latest-manifest edges, 2026-12-31 snapshot",
+ "session_calls": 122
+}
