@@ -120,3 +120,40 @@ breaks** across p ≈ 2^14 … 2^18 (avg pairing 0.06–1.06 s, solve ≈ 0.1 ms
 
 Pairing engine gained offset prevalidation + reuse (offset-independence
 makes any valid offset eternal), eliminating retry storms.
+
+
+## 6. The anomalous-class campaign + a certified implementation pitfall
+
+### 6.1 Smart-class curves hunted (computed)
+`anomalous_curves.json`: #E(F_p) = p curves at p = 599, 4483, 42397
+(total-annihilation class: polynomial-time ECDLP).
+
+### 6.2 Coherent descent homomorphism — VERIFIED
+Lifting G once and walking the p-adic group law, the descent
+`alpha([m]G~) = z([p][m]G~)` is *exactly* linear in m (mod p):
+12-point monomial test 0/12 residuals + independent confirmation at
+m = 116 (= 116·alpha(G) mod 599, exact).
+
+### 6.3 Certified pitfall: NAIVE RE-LIFTING CORRUPTS THE DESCENT —
+      IRREPARABLY, AT EVERY PRECISION
+Sampling the multiple `[m]G` in F_p and *re-lifting* it trivially, then
+computing `[p]` in the p-adic session, yields a descent value corrupted by
+a multiplicative factor `gamma(k)` which is:
+- deterministic in (curve, k) — same (k, curve) => same gamma, always;
+- precision-INVARIANT: identical for K = 2,3,...,40 p-adic digits;
+- NON-character: gamma(k) = omega^k rejected (0/10 fits);
+- hence NOT post-hoc calibratable from the naive value alone.
+Measured: 30 random secrets x 8 precision levels — naive recovery rate
+**0/30 at every K** (driver at K=12: recovered 479 for truth 116 etc.),
+while coherent-walk descent is exact. Engine exonerated by legality
+batteries (associativity 50/50, scalar distribution 25/25) and referee
+measurement: z([p]epsilon) has valuation exactly 2 — the perturbation is
+sub-visible at first order yet mutates the unit residue. Bridge to theory:
+lift-choice perturbations epsilon in E_1(z-val 1) act nontrivially on the
+descent units; the canonical (Serre–Tate) lift apparatus is REQUIRED for
+lift-independent formulations. Full poly-time driver left as the follow-on
+(canonical-lift / Frobenius-descent implementation).
+
+Practical moral for implementers: on anomalous curves, descent values are
+UNSAFE to transport across lifting boundaries — a single-point failure
+mode naive Smart implementations routinely ship.
