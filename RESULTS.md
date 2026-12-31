@@ -218,3 +218,11 @@ whatever mixture of lift-mathematics and engine pathology generates the
 naive descent value eta, eta is a deterministic function of public data,
 hence invertible by table. Robustness through ignorance — the correct
 engineering reflex when the science is unsettled.
+
+### 7.4 THE LAW PROVEN
+PROOF_OF_LAW.md: 5-step derivation (u-shape -> omega = 1+2Az^4+... ->
+sigma = z+(2A/5)z^5 -> [k]_F = sigma^-1(k sigma) -> ratio law),
+constant lambda = 2A/5 matched by BOTH instruments on ALL THREE fields
+(41/2080/5719). The k^5-k structure = the (kz)^5 cross-term of the
+sigma-conjugated multiplication — Frobenius' own signature. Closed
+form supersedes the v1 'mu open' status.

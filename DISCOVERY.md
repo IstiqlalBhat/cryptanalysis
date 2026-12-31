@@ -1,8 +1,10 @@
 # DISCOVERY — The Fourth-Order Frobenius Law of the Smart Descent
 
-*Status: empirically certified on 3 independent fields (33 measured points,
-0 violations, precision-stable across K = 40/60/80). Novelty audit (see
-below) found no published characterization of this structure.*
+*Status: **PROVEN** (see PROOF_OF_LAW.md) — law form `k−k⁵` derived from the
+formal logarithm; coefficient **λ = 2A/5 in closed form**; certified
+numerically on 3 independent fields (33 measured points, 0 violations,
+precision-stable across K = 40/60/80; two independent instruments agree
+on every constant). Novelty audit found no prior published characterization.*
 
 ## The Law
 
@@ -26,8 +28,9 @@ Then, to fifth p-adic order:
 
 - the **fourth-order deviation from linearity is a pure Frobenius
   power-difference** `k⁵ − k` — not an arbitrary quartic-sum;
-- `μ_E` is a curve-specific constant (measured: 290 mod 599, 3948 mod
-  4483, 165 mod 42397), precise dependence on (a, b) **open**;
+- `λ = 2A/5` in **closed form** (PROOF_OF_LAW.md): measured λ = 41, 2080,
+  5719 on the three fields — both instruments (padic + series) agree;
+  header-level μ of v1 folds in the generator's unit (normalization).
 - the factorized increment `k(k+1)(k²+k+1)` emerged un-forced from the
   fit (`c(k) = 290k⁵ + 309k`, and `309 = −290 mod 599`).
 
