@@ -1,0 +1,10 @@
+{
+ "address": "1BFhrfTTZP3Nw4BNy4eX4KFLsn9ZeijcMm",
+ "d_hex": "c477f9f65c22cce20657faa5b2d1d8122336f851a508a1ed04e479c34985bf96",
+ "k_hex": "7a1a7e52797fc8caaa435d2a4dace39158504bf204fbe19f14dbb427faee50ae",
+ "txid": "9ec4bc49e828d924af1d1029cacf709431abbde46d59554b62bc270e3b29c4b1",
+ "proofs": {
+  "pubkey_matches": true,
+  "sigs_verify": true
+ }
+}
