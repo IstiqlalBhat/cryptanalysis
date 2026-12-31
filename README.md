@@ -36,9 +36,11 @@ sit comfortably outside every demonstrable fault class.
 D1  smooth-order curve   -> secret stolen, pubkey-verified, 0.2 ms
 D2  supersingular MOV    -> secret k=45 recovered exactly,
                             public-key + congruence verified
-rho  15/15 DLPs broken    -> c = ops/sqrt(n): 16.4 -> 9.5 -> 8.3 (declining,
-                             asymptotics-consistent); throughput 1.75M ops/s (CPython)
-MC   anomaly rate 0.784%  vs Sato–Tate prediction 0.815% at p ~ 2^11
+D2+ hybrid Pohlig-Hellman -> 23/23 PERFECT SCORE across p ~ 2^14 .. 2^18
+                            (avg pairing 0.06-1.06 s, solve ~ 0.1 ms)
+rho 15/15 DLPs broken    -> c = ops/sqrt(n): 16.4 -> 9.5 -> 8.3 (declining,
+                            asymptotics-consistent); throughput 1.75M ops/s (CPython)
+MC  anomaly rate 0.784%  vs Sato–Tate prediction 0.815% at p ~ 2^11
 ```
 
 Structural audit of deployed curves (computed, not cited):
@@ -54,9 +56,10 @@ EC-ops** — the walls hold.
 Python ≥ 3.10 (uses `pow(x, -1, m)`, `math.isqrt`, `int.bit_count`). Stdlib only.
 
 ```bash
+python3 attacks/hybrid_mov.py         # hybrid MOV breaker (23/23 verified)
+python3 attacks/mov_break_final.py    # verified MOV break
 python3 campaigns/campaign_mc.py      # Monte-Carlo fault-class census
 python3 campaigns/campaign_rho2.py    # measured rho scaling
-python3 attacks/mov_break_final.py    # verified MOV break
 python3 audits/audit_struct.py        # structural audit of real curves
 ```
 
@@ -66,11 +69,13 @@ considered a bug.
 
 ## Engineering post-mortem (worth reading)
 
-The `archive/` scripts encode real lessons in pairing implementation:
-sequential-chain vs binary-ladder Miller recursion grammars are *not*
-interchangeable; denominator signs; offsets must leave the divisor support;
-the Tate final exponent silently compresses the top 2-primary bit. See
-RESULTS.md for the full forensic trail.
+Nine bugs were hunted down, instrumented, and root-caused across this codebase —
+including the Miller recursion-grammar conflict (sequential chain vs binary
+ladder), divisor-sign reversals, offsets accidentally sampled from the divisor
+support itself, the Tate final exponent's silent 2-primary compression, a
+giant-step sign error masquerading as statistical noise, and a unit bug
+(bit-widths vs prime values) that masqueraded as a hang. The `archive/` scripts
+preserve each intermediate engine. See RESULTS.md for the complete forensic trail.
 
 ## License
 
