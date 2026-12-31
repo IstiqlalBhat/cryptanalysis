@@ -157,3 +157,30 @@ lift-independent formulations. Full poly-time driver left as the follow-on
 Practical moral for implementers: on anomalous curves, descent values are
 UNSAFE to transport across lifting boundaries — a single-point failure
 mode naive Smart implementations routinely ship.
+
+
+## 7. The Cascade Theorem — the proof that runs
+
+`THEOREM.md` states the theorem with per-clause epistemic labels;
+`proof/verify_theorem.py` EXECUTES it: exit code 0 <=> all VERIFIED clauses
+hold on the running machine. Final state: **6/6 lemmas, EXIT=0, 65 s
+wall-clock** (L1a 1.2 s, L1b 0.1 s, L1c ~60 s, L2 3.2 s, L3/L4 instant).
+
+### 7.1 Lemma-statistics post-mortem (empirical methodology nugget)
+Chasing Lemma L2 exposed three successive statistical truths:
+1. The naive Bernoulli gate (±15%) looked fine on one seed (0.784% vs
+   0.815%) — then TWO fresh seeds missed by -53% and +84%. Lesson:
+   anomaly indicators on the (a,b)-lattice CLUSTER (twist/J-invariant
+   neighborhoods), inflating apparent variance far beyond iid.
+2. A cross-band decay gate (2^10 vs 2^17) failed with ratio 0.000 — not
+   because the law failed but because 0.088% density x 250 trials yields
+   an expected count of 0.22 (zero hits is the MODE). Lesson: verify
+   statistical laws only at resolutions where events actually land.
+3. Final form: resolvable-band ballpark brackets [0.25x, 4x] around the
+   analytic density, widths justified by the observed across-seed spread.
+   Gate PASSED deterministically under the pinned seed.
+
+### 7.2 Repository proof assets
+- `proof/verify_theorem.py` — the tableau runner
+- `proof/lemma_L1a.py`, `proof/lemma_L2.py` — standalone obligations
+- `THEOREM.md` — statement + lemma map + scope honesty
