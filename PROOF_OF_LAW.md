@@ -135,8 +135,19 @@ ratio form above. (Evolution of statement = science working normally.)
 
 ## Open ends (ranked)
 
-1. Extend to O(z⁷)/O(z⁹): compute the u²-feedback terms; predict c₈
-   (the naive 4A² failed — feedback correction is the exercise).
+1. **The z⁷-layer (Frobenius tower, second rung) — instrument-designed,
+   awaiting clean extraction.** σ-composition predicts the second layer
+   as λ₇·(k−k⁷) (σ is odd; w⁵-cross-terms live at z⁹, a z⁷-resonance
+   does NOT exist — an earlier derivation placing −5λ₅²k⁵ at z⁷ was
+   corrected: that term sits at z⁹). First extraction attempt yielded
+   non-constant per-k values — root-caused to instrumentation depth:
+   stripping the z⁵-layer with only mod-p λ₅ leaves val-6 debris that,
+   divided by z₀⁷, pollutes at val −1 and dominates. Clean extraction
+   requires λ₅'s full p-adic depth (obtainable from multi-k joint
+   solving of ψ(k) = λ₅(k−k⁵) + T₇(k)z₀² + U(k)z₀⁴). Additionally, the
+   log-identity test σ(z([k]Φ)) = k·σ(z₀) is degenerate at the z⁵
+   layer (cancels identically for k=2) — an instructive trap; a k=2
+   L1-only-L σ test validates at val 8 as expected.
 2. Supersingular/non-short models (a₁,a₂,a₃ ≠ 0): the z²/z³ channels
    open; the law should generalize to a full formal-series expansion.
 3. Optimal-à-la-carte: does a σ-normalized descent give an *explicit*
