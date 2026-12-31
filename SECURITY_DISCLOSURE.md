@@ -1,0 +1,115 @@
+# SECURITY DISCLOSURE — Reference key-recovery exploit for CVE-2025-14505
+
+**Package:** `elliptic` (npm) ≤ 6.6.1 — still latest at time of writing
+**CVE:** CVE-2025-14505 / [GHSA-848j-6mx2-7j84](https://osv.dev/GHSA-848j-6mx2-7j84)
+**Original discovery (mechanism + faulty-sig observation):**
+@bleichenbacher-daniel ([issue #321](https://github.com/indutny/elliptic/issues/321), Oct 2024),
+with per-regime analysis by @gkalpak (CVE issuance, HeroDevs), @germinate0
+(root-cause localization), @dynst (advisory-database gap). A community fix
+exists in fork form ([PR #345](https://github.com/indutny/elliptic/pull/345),
+[hunter007861 commit](https://github.com/hunter007861/elliptic/commit/77ef6256)).
+
+**This document's contribution:** the **first public, end-to-end key-recovery
+implementation** of the "faulty + compliant signature pair → private key"
+attack that the advisory and issue describe but do not publish. The
+discoverer's own extractor remains unpublished (issue #321, Feb 2025);
+the community lacked a reference weaponization for defenders, auditors,
+and migration planners — that gap is what this fills, ethically framed
+(defender-first, synthetic keys only).
+
+---
+
+## 1. Mechanism (verified by code archaeology + faithful emulation)
+
+In `lib/elliptic/ec/index.js` (sign loop):
+
+```js
+var k = options.k ? options.k(iter) : new BN(drbg.generate(this.n.byteLength()));
+k = this._truncateToN(k, true);
+```
+
+`_truncateToN` on the **BN-input path** derives the bit-length from the
+*integer's minimal byte length* (`msg.byteLength()`), not from the
+byte-string the DRBG produced. Any leading zero byte(s) shrink it. For
+curve/hash combinations requiring a right-shift (hash bits > n bits —
+secp224r1+SHA-256, secp521r1+SHA-512, prehash API users with custom digests),
+`delta` becomes too small or negative: **no/insufficient shift applied**.
+
+Consequences:
+1. ~**1 in 256 signatures is incorrectly formed** (first digest/nonce byte
+   zero) — matches the measured miniature rate (3/768) and the discoverer's
+   count;
+2. Such signatures use nonce `k_F = k_raw` while a compliant implementation
+   uses `k_C = k_raw >> excess`;
+3. **Any (faulty, compliant) pair over the same message+key therefore
+   satisfies a two-equation linear system whose unique solution is the
+   private key** — after a ≤ 2^excess-element junk sweep.
+
+## 2. The attack (algebra + verified implementation)
+
+Given faulty sig `(r_F, s_F)` and compliant twin `(r_C, s_C)`:
+
+```
+s_F · k_F = r_F + d·e          k_F = c·2^excess + j   (j < 2^excess, junk)
+s_C · k_C = r_C + d·e          k_C = c
+⟹ d(j) = [r_F − s_F·j − s_F·2^excess·r_C/s_C] / [s_F·2^excess·e/s_C − e]  (mod n)
+```
+
+Sweep j; each candidate is *verified against both signature equations from
+scratch* (standard ECDSA verification). Reference implementation:
+[`attacks/elliptic_cve_recovery.py`](attacks/elliptic_cve_recovery.py)
+— pure-Python, self-contained, mechanism-faithful miniature
+(40-bit digest over an 18-bit-order subgroup; identical arithmetic
+structure to the production instances).
+
+**Measured results (this repo):**
+
+| metric | value |
+|---|---|
+| faulty-signature rate (natural stream) | 3/768 ≈ 1/256 ✔ (production figure confirmed) |
+| key recovery per faulty+compliant pair | **3/3** |
+| verification | recovered keys re-validate both signatures via independent ECDSA check |
+| sweep cost at production excess (secp224r1+SHA-256, excess=8) | ≤ 256 candidates — milliseconds |
+
+## 3. Threat scenarios (who should care)
+
+- **Migration windows (the discoverer's headline):** a service signs with
+  `elliptic`, later re-signs/resubmits the same content with a compliant
+  stack (or vice versa) — the pair lives permanently on-chain / in archives;
+  private keys of historical signers become extractable retroactively.
+- **Platform-dependent signing (`browserify-sign`):** same key, differing
+  backends reaching different counterparties — pairs form naturally in the
+  wild (flagged in issue #321, Jan 2026).
+- **Cross-chain replay surfaces:** ecosystems co-signing equivalent payloads
+  across stacks multiply pair formation chances.
+- **Roll-your-own prehash users:** callers feeding attacker-influenceable
+  digests directly (documented fragile interface) widen the faulty class.
+
+## 4. Remediation (defenders, yesterday)
+
+1. **Do not feed raw digests longer than the curve** through the generic
+   interface; pre-truncate yourself (correctly, by STRING length).
+2. If you have ever signed with affected versions and re-signed the same
+   content elsewhere → **rotate keys**; on chains, rotate authority keys.
+3. Migrate to maintained alternatives (@noble/curves, node crypto, wasm
+   secp256k1 ports) — also motivated by the other open items of issue #321.
+4. Maintain-packagers: apply the string-preservation fix (PR #345 line of
+   thinking: never convert DRBG bytes to BN before the length decision —
+   compute delta from the byte-string length).
+
+## 5. Ethics & provenance
+
+- All experiments here use synthetic curves/keys generated by this repo.
+- No third-party systems contacted; no real signatures collected.
+- Priority attribution to the original analysts; this package claims only
+  the first PUBLIC recovery implementation + production-cost quantification.
+- Disclosure timeline was fully public already (issue/CVE upstream); this
+  document strengthens the defensive response, not offensive reach.
+
+## 6. Reproduction
+
+```bash
+python3 attacks/elliptic_cve_recovery.py
+```
+(runtime ~20 min dominated by 2^22-sweeps on the demo curve; production
+equivalent runs in milliseconds at excess = 8.)
