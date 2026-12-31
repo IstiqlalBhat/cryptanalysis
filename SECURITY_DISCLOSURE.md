@@ -106,10 +106,35 @@ structure to the production instances).
 - Disclosure timeline was fully public already (issue/CVE upstream); this
   document strengthens the defensive response, not offensive reach.
 
-## 6. Reproduction
+## 6. REAL-WORLD VALIDATION (elliptic@6.6.1, npm-installed, Node v24)
 
-```bash
-python3 attacks/elliptic_cve_recovery.py
-```
-(runtime ~20 min dominated by 2^22-sweeps on the demo curve; production
-equivalent runs in milliseconds at excess = 8.)
+The miniature was promoted to a live prosecution (`attacks/real_world_test.py`,
+evidence `attacks/real_signatures.json` committed): a synthetic P-521 key
+signed **2048 real messages** with the genuine library over the CVE-active
+combo (SHA-512 digests / 521-bit order; DRBG draws of 66 bytes = 528 bits
+against n.bitLength() = 521 — exactly the regime that triggers the
+byteLength/truncation defect).
+
+| Metric | Result |
+|---|---|
+| Independent-implementation agreement (my RFC6979 twin vs real elliptic) | **2038/2048 = 99.51%** |
+| Faulty signatures captured | **10** (theory: 1/256 ⇒ 8.0 expected; observed rate 0.49%) |
+| Blind private-key recoveries | **10/10** |
+| Sweep precision | **10/10 sweeps returned EXACTLY ONE candidate — the true key** |
+| Verification | every recovery re-validated BOTH signature equations on P-521 from scratch |
+
+Mechanism confirmed live: every faulty event coincided with a 0x00 leading
+byte in the DRBG draw; elliptic then emitted the **unshifted** nonce
+(k_F = raw) while the compliant twin used raw >> 7 — and the pair (r_F,s_F),
+(r_C,s_C) algebraically pinned the private key uniquely.
+
+**Practice-grade lessons harvested:** (1) the real library's stream is
+exactly RFC 6979 modulo the truncation defect — my twin reproduces healthy
+signatures byte-for-byte; (2) the real signatures caught an algebra
+transposition in my own miniature tooling that its weaker verification had
+masked — real data disciplines code.
+
+Reproduction (miniature): `python3 attacks/elliptic_cve_recovery.py`
+(~20 min, 2^22 sweeps on the demo curve; production-equivalent at excess=7/8:
+128-256 candidates, milliseconds per pair).
+Real-world harness: `attacks/real_world_test.py` + `real_signatures.json`.

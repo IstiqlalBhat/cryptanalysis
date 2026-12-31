@@ -87,16 +87,18 @@ def recover(victim, faulty, correct, e):
     (rF, sF), (rC, sC) = faulty, correct
     xs = victim.excess
     hits = []
-    sC_inv = pow(sC, -1, n)
     # c = (rC + d e)/sC ; K = c*2^xs + j ; sF*K = rF + d e
     # => sF*2^xs*(rC + d e)*sC_inv + sF*j = rF + d e   (mod n)
     # => d*(sF*2^xs*e*sC_inv - e) = rF - sF*j - sF*2^xs*rC*sC_inv   (mod n)
-    A = (sF * pow(2, xs, n) % n * sC_inv % n * e - e) % n
+    # corrected algebra (transposition caught by the REAL-library test):
+    #   sF*(2^xs*kC + j) = rF*d + e ;  sC*kC = rC*d + e
+    #   => d = [e*(2^xs*sF - sC) + sC*sF*j] / [sC*rF - 2^xs*sF*rC]
+    A = (sC * rF - pow(2, xs, n) * sF % n * rC) % n
     if A == 0: return hits
-    B0 = (rF - sF * pow(2, xs, n) % n * sC_inv % n * rC) % n
+    base = (e * (pow(2, xs, n) * sF % n - sC)) % n
+    cross = (sC * sF) % n
     for j in range(1 << xs):
-        num = (B0 - sF*j) % n
-        d_c = num * pow(A, -1, n) % n
+        d_c = (base + cross*j) % n * pow(A, -1, n) % n
         if not (1 <= d_c < n): continue
         # VERIFY both sigs properly (ECDSA verification from scratch)
         Q = E.mul(d_c, G)
