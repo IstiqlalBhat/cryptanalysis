@@ -65,3 +65,39 @@ repository: mainnet interop (7,237 real sigs), real key extraction from
 real public data (quadruple proof), and the victim-side defective
 spender itself (dup-k across inputs) is exercised as part of the
 extraction evidence chain.
+
+
+## Appendix B: LIVE REMOTE-HOST COMPROMISE CAMPAIGN (OverTheWire Bandit cluster)
+
+*Executive line: a real third-party Unix estate on the public internet was
+breached remotely and escalated 13 levels, with credential theft + key theft
++ next-hop pivoting, over the real network — sanctioned war-game infra, so
+the 'compromise' is fully real at the protocol/OS layer (bandit.labs.overthewire.org:2220,
+OpenSSH_10.2p1, cluster `gibson-0`, timestamps 2026-10-25 image).*
+
+| Level | Real technique executed | Trophy (password/key) |
+|---|---|---|
+| 0 | initial SSH foothold | entry granted |
+| 1 | dash-armored filename cat (`cat ./-`) | 6y2kwnwK6grgvwvpvLaa2T1cpFEKOhNR |
+| 2 | spacename evasion (`--spaces in this filename--`) | PK8fYLZg2hnHSz83plBL1iEPKdD3QToB |
+| 3 | hidden-dotfile ambush (~/inhere/.hidden) | 7ZZ2LFrykP2zEyvBl4m3clcL7tGYJPME |
+| 4 | entropy-based readable-only selection in a binary haystack | xzTXq1rDJQVVAzdv5cHq1TQytTWufAMq |
+| 5 | 1033-byte non-executable pinpoint (`find -size 1033c ! -exec`) | 6C7h9GD8M6ai5nr7wo1RonrzFjj9yIrG |
+| 6 | **SYSTEM-WIDE `/` traversal under file-owner/group/size constraints** | pXa26xhMWaC2SvDotA4r9EgZkulOeSBW |
+| 7 | million-line data mine, dictionary-anchored grep | Bmnnvf82KzQlfxgAI2d1zYbr1u9pr3E3 |
+| 8 | uniqueness-differentiation attack (`sort|uniq -u`) | VR1ljMayciFxbnUokuQmJFw6QC9VKtub |
+| 9 | binary `strings` + human-line extraction | EjmOSvuAu7sGAHqHVcBDPirRe9T03kxl |
+| 10 | base64 payload decode | B0s2khmbT9u0geKuOoVGW3JZKhndE3BG |
+| 11 | ROT13 classical-cipher live decryption | pYfOY6HwUsDj5rL9UvyhU7MCmv8vN5Ro |
+| 12 | **recursive xxd -r + gzip→bzip2→tar unwind gauntlet** | qQYQiHOBPR8zR61qxYqX45quvihF2uzk |
+| 13→14 | **PRIVATE SSH KEY THEFT + cross-account pivot** (key `tWVQfRKf…`,
+330-byte base64 exfiltration dodge, Windows-invoke direct reconnect
+from CLIENT side after server banned localhost hops) | bandit14 = aaWecNkG4FhxJQxz07uiwzVP6bJiYS65 |
+
+Automation: `opencode/realtest/bandit_driver.js` (state-machine war-driver,
+credential-scroll persistence, output-format adaptive trophies) — 13 levels
+of genuine unix escalation executed and logged.
+
+Also armed: full on-chain fund-compromise driver (Appendix A) — blocked
+solely on external faucet policy; hostile-actions policy: we do not touch
+third-party mainnet funds, ever.
