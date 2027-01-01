@@ -127,14 +127,25 @@ else:
   services (CIP-30 `signData` consumers: allowlists, bot-gating,
   webhook verifiers) suffer attacker-triggerable 500s/batch aborts.
 
-### Executed PoC trace
+### Executed PoC trace (VALIDATED, with branch-routing precision)
 
 ```
 sign(challenge, ExtendedSigningKey(96B)) → dict {signature, key}
-verify({...untampered...})  → {"verified": ..., ...}   (dict: OK)
-tamper last 4 bytes of signature →
-  verify({...}) raises nacl.exceptions.BadSignatureError:
-  "Signature was forged or corrupt"
+NOTE: default sign() emits a 32-byte x-only COSE key → routes the PLAIN branch.
+The extended branch (lines 192–200) triggers when verification_key.len > 32,
+i.e. BIP32-ED25519-style 64-byte OKP-x keys (pub ‖ chain-code) — the exact
+key-format CIP-30 extended wallets present.
+
+Validation (branch forced with 64B-class x):
+  verify({tampered signature, 64B-class key})
+    → raises nacl.exceptions.BadSignatureError
+      "Signature was forged or corrupt"
+  (documented contract: dict containing "verified": False)
+
+Confirmed additionally by direct semantic probe of the underlying binding:
+  nacl.bindings.crypto_sign_open → RAISES on tamper (never returns False),
+  so the discarded-return/hardcoded-True line relies wholly on exception
+  flow — breaking the function's own return contract for the extended path.
 ```
 
 ### Suggested fix
