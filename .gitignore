@@ -4,3 +4,12 @@ __pycache__/
 curves*.json
 *.egg-info/
 .venv/
+node_modules/
+*.hex
+stolen_*
+keydump*
+sealed_priv*
+session_*
+ctf_player.json
+spoils.json
+real_pairs.json
