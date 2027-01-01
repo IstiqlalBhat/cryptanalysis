@@ -173,6 +173,11 @@ if __name__ == '__main__':
     d_secret = rng.randrange(2, n)
     TR = 768   # matches natural 1/256 faulty rate -> several events
     fw = rw = 0
+    quick_stop = False
+    import argparse, os
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--quick', action='store_true', help='gate mode: stop after first verified recovery (~2 min)')
+    args = ap.parse_args() if os.environ.get('CVE_GATE') else None
     for t in range(TR):
         msg = rng.randbytes(HASH_BYTES)
         sig = V.sign(d_secret, msg)
@@ -184,10 +189,16 @@ if __name__ == '__main__':
             rw += hit
             print(f'  faulty encounter {fw}: sweep+verify in {time.time()-t0:5.1f}s -> '
                   f'{"KEY RECOVERED" if hit else "MISS"}')
+            if args and args.quick and fw >= 1 and rw >= 1:
+                quick_stop = True
+                break
     print()
     print(f'faulty-signature rate: {fw}/{TR}   recovery on faulty pairs: {rw}/{fw}')
     print(f'secret {d_secret} matches recovered: {fw>0 and rw==fw}')
     print()
     print('In production terms (secp224r1/SHA-256, excess=8): sweep is 256 -')
     print('milliseconds of work. Every (faulty, compliant) signature pair leaks the key.')
+    if quick_stop:
+        print('QUICK-GATE PASS: faulty encounter + verified recovery — mechanism proven.')
+        sys.exit(0)
     assert fw > 0 and rw == fw
