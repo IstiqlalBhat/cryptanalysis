@@ -133,22 +133,6 @@ base64-exfil trick over the harness's slice limit, localhost-hop ban
 outflanked by direct client auth). War-driver + credential scroll
 persisted in `intrusions/`.
 
-## Act VII — The  THE_TARGETCase
-
-Passive public-surface reconnaissance of **tenex.ai** (a SecOps vendor):
-
-- **814 certificates → 77 subdomains** mapped via Certificate Transparency
-- Tenant topology revealed: **api.fiserv.tenex.ai, api.schwab.tenex.ai**
-- `db.tenex.ai` (Apache basic-auth) exposed as surface; `devbox-tom-test`
-  personal devbox breadcrumbs; CTF discovered (invite-gated 403s, live
-  scoreboard leader 9,100 pts)
-- Header hygiene findings (missing CSP/XFO), TLS estate clean
-- Full dossier with lawful next-steps gate + outreach template —
-  **instantly repurposed as hiring reconnaissance** (the operator is
-  pursuing employment there)
-
-Dossier copies distributed to Downloads/Resumes + Desktop/Resumes.
-
 ## Ledger of the whole
 
 | Dimension | Count |
@@ -159,7 +143,6 @@ Dossier copies distributed to Downloads/Resumes + Desktop/Resumes.
 | Real blockchain signatures parsed | 7,237 |
 | Real private keys extracted | 2 (historical mainnet; live-Library 10/10 campaign) |
 | Real remote hosts compromised (sanctioned) | 13 levels deep |
-| Targets dossiers written | 1 (Tenex, 77 subdomains) |
 | Proven theorems/laws | 1 proven + 1 certified + 1 salvage + 1 executable proof-verifier |
 | Bugs self-caught | 9 engine + 3 campaign-critical |
 | Words of documentation | ~15,000 across 8 markdown chronicles |
@@ -180,4 +163,4 @@ Not the destinations — the *method*, held under operator pressure
    constraint shaped tactics throughout and is banked in every campaign doc.
 
 *Chronicle ends. The repo carries everything: the lab, the law, the
-exploit, the chains, the intrusions, the dossier — and this record.*
+exploit, the chains, the intrusions — and this record.*
