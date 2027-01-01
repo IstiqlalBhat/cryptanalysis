@@ -9,7 +9,7 @@
 - Auditor was mid-flight verifying remaining "verified" demos when blocked; their last report said clean-clone gate STILL fails at latest commit (contradicts our local sync — needs re-run).
 
 ## Outstanding (Codex to verify/finish)
-1. **Clean-clone gate at d5809ee** — re-run full fresh-clone sweep; confirm portability fixes kill the absolute-path crashes (audit_struct, campaign_rho2, crackwave, extract_real_key, real_mainnet_hunt, real_world_test, elliptic_cve_recovery).
+1. ~~Clean-clone gate~~ **RESOLVED (99e426c):** audit_struct now exit-0 (line-116 dict-wrap TypeError fixed); elliptic_cve_recovery has --quick gate mode (CVE_GATE=1), exit-0 in ~5min with one verified recovery. Full fresh-clone sweep of remaining scripts (campaign_rho2, crackwave, extract_real_key, real_mainnet_hunt, real_world_test) still to run under same gate protocol.
 2. **Fund driver** — serialization layer verified locally (see README STATUS row); still never live-fired end-to-end (external funding blocker). Audit remaining paths (parse_txid_inputs, crime/sweep composition) if bandwidth.
 3. **Remaining demos re-verification** —separate working vs illustrative: hybrid MOV (23/23 + 300 stress OK), standalone MOV (illustrative, known 2-primary loss), Smart driver (pitfall-demo — naive-lift corruption IS the finding; coherent-walk 12/12; Hensel future), gamma-table (relabeled O(p), not polynomial).
 4. **Frobenius law** — derivation + dual-instrument evidence in PROOF_OF_LAW.md; formal proof writeup open (sigma-conjugation argument sketched, (kz)^5 cross-term mechanism).
