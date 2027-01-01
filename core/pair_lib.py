@@ -58,7 +58,7 @@ class E2:
         x,y = P
         return (y*y - x*x*x - s.a*x - s.b).is0()
 
-def neg_pt(Pt): return (Pt[0].neg(), Pt[1].neg())
+def neg_pt(Pt): return (Pt[0], Pt[1].neg())   # EC negation: (x,-y)
 
 def miller2(E2c, n, Pt, X):
     """f_{n,Pt}(X): full case analysis, all coords in F_{p^2}."""

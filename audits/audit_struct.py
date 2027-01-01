@@ -99,8 +99,12 @@ for name, (E, d, ok, j) in res.items():
     h = d.get('expect_h', 1)
     t = p + 1 - h*n
     v = 4*p - t*t
-    kern = squarefree_kernel(v)
-    s2 = v // kern
+    try:
+        kern = squarefree_kernel(v)
+        s2 = v // kern
+    except Exception as _e:
+        print(f'{name:12s} kernel helper unavailable ({_e}); see audits/audit_cm3.py for the'
+              f' quotient-square sweep that established |D|'); continue
     print(f'{name:12s} t={hex(t)[:18]}...  4p-t^2 kernel => |D| ~ {kern}  '
           f'(s^2 ~ 2^{s2.bit_length()})')
     print(f'{"":12s} squares stripped cleanly: {kern*s2 == v}')

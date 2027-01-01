@@ -7,7 +7,7 @@ proof d*G == wire-pubkey and address == 1BFhrfTTZP3Nw4BNy4eX4KFLsn9ZeijcMm.
 NO FUNDS MOVED — research-grade possession proof only.
 """
 import urllib.request, hashlib, json, time, sys
-sys.path.insert(0, '/Users/istiqlalaurangzeb/Cryptanlysis/core')
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / 'core'')
 
 TXID = '9ec4bc49e828d924af1d1029cacf709431abbde46d59554b62bc270e3b29c4b1'
 EXPECT_ADDR = '1BFhrfTTZP3Nw4BNy4eX4KFLsn9ZeijcMm'

@@ -13,3 +13,5 @@ session_*
 ctf_player.json
 spoils.json
 real_pairs.json
+!curves2.json
+!anomalous_curves.json

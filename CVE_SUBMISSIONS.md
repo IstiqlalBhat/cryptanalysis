@@ -1,5 +1,13 @@
 # CVE CANDIDATE PACKAGE — ready for CNA submission
 
+> **Disclosure status (2027-01-01):** coordinated-private path RECOMMENDED
+> and initiated (PVR requested, high-level notice sent). Repository
+> publicity preceded formal filing — documented knowingly; findings remain
+> reporter-priority via commit-timestamps. This file = the private-
+> disclosure payload; DO NOT circulate as a coordinated advisory until
+> GHSA/CVE IDs exist.
+
+
 *Prepared 2027-01-01 by Istiqlal Aurangzeb (@IstiqlalBhat).
 All findings independently verified from published artifacts (npm registry
 tarball, PyPI wheel, official spec text, vendor libraries) — see

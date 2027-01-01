@@ -202,7 +202,7 @@ def pt_mul(k,Pt):
 def ecdsa_sign_z(z, d, k):
     R=E.mul(k,G); r=R[0]%NN
     assert r
-    s=(pow(k,-1,NN)*(r+z*d))%NN or (pow(k,-1,NN)*( (r+z*d)%NN +0))%NN
+    s=(pow(k,-1,NN)*(z + r*d))%NN   # ECDSA: s = k^-1 (z + r*d)
     if s==0: raise RuntimeError('s=0')
     return r,s
 
@@ -338,10 +338,10 @@ def cmd_step5_sweep():
     addr_target=A['addr']
     crim_raw=get_tx_raw(st['crime_txid'])
     ins,outs,_=parse_txid_inputs(crim_raw)
+    # spend the CRIME TX's NEW OUTPUTS (the victim's re-consolidated UTXOs),
+    # NOT the crime tx's own (now-consumed) inputs:
+    ins_meta=[(st['crime_txid'], vi, b'', 0xffffffff) for vi in range(len(outs))]
     total=sum(o['value'] for o in outs)
-    ins_meta=[(i['prev'], i['idx'], b'', 0xffffffff) for i in ins]
-    # NOTE: actual seq from chain should be reused (RBF?) - we set ourselves; safer reuse seqs
-    ins_meta=[(i['prev'], i['idx'], b'', i['seq']) for i in ins]
     fee=1000
     outs_new=[(total-fee, p2pkh_lock(addr2h160(addr_target)))]
     ins_signed=[]
@@ -364,10 +364,11 @@ def cmd_step5_sweep():
 def cmd_step6_return():
     st=state(); V=st['V']; A=st['A']
     d=int(A['d'],16)
-    raw=get_tx_raw(st['sweep_txid'])
-    ins,outs,_=parse_txid_inputs(raw)
-    total=outs[0]['value']
-    ins_meta=[(i['prev'], i['idx'], b'', i['seq']) for i in ins]
+    sweep_raw=get_tx_raw(st['sweep_txid'])
+    sw_ins,sw_outs,_=parse_txid_inputs(sweep_raw)
+    total=sw_outs[0]['value']
+    # spend the SWEEP TX's fresh output (address A), funded post-settlement:
+    ins_meta=[(st['sweep_txid'], vi, b'', 0xffffffff) for vi in range(len(sw_outs))]
     fee=1000
     outs_new=[(total-fee, p2pkh_lock(addr2h160(V['addr'])))]
     ins_signed=[]

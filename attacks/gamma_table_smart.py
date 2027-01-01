@@ -10,7 +10,9 @@ DETERMINISTIC FUNCTION of the public data alone, the corruption is neutralized
 by tabulation:
     Precompute: eta(m) for m = 0..p-1          -> O(p log p) group ops
     Attack:     eta(naive-lift(Q)) -> table    -> O(log p)
-Total: POLYNOMIAL TIME, fully bypassing both Pollard's sqrt(p) and the
+Complexity: O(p)-preprocessing (EXPONENTIAL in bit-length; NOT asymptotically
+superior to Pollard's O(sqrt(p))). Contribution is the deterministic-
+inversion PRINCIPLE (corruption is neutralizable), not speed. The
 fragile canonica-lift machinery. Pubkey-verified end to end.
 """
 import math, time, random, json, sys
@@ -60,7 +62,7 @@ def gamma_table_attack(p, a, b, G, Q, table):
 if __name__ == '__main__':
     reg = json.load(open(__import__('pathlib').Path(__file__).parents[1] / 'anomalous_curves.json'))
     print('='*66)
-    print('GAMMA-TABLE SMART SALVAGE — total poly-time break, corruption-proof')
+    print('GAMMA-TABLE SMART SALVAGE — corruption-proof total break (O(p) tabulation)')
     rng = random.Random(20261231)
     for key, c in sorted(reg.items()):
         p, a, b, G = c['p'], c['a'], c['b'], tuple(c['G'])

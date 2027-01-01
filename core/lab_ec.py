@@ -1,9 +1,9 @@
 """Self-contained EC library. Everything computed from scratch (stdlib only)."""
 import math, random
 
-def is_prime(n):  # deterministic MR for <3.3e24, strong probable otherwise
+def is_prime(n):  # deterministic MR for n<3.317e24 (13-base set incl. 41); else 16-round probable
     if n < 2: return False
-    for p in (2,3,5,7,11,13,17,19,23,29,31,37):
+    for p in (2,3,5,7,11,13,17,19,23,29,31,37,41):
         if n % p == 0: return n == p
     d, s = n-1, 0
     while d % 2 == 0: d //= 2; s += 1

@@ -6,5 +6,6 @@
  "proofs": {
   "pubkey_matches": true,
   "sigs_verify": true
- }
+ },
+ "handling_note": "Historical (2012) key, address long-since drained by third parties; repo-publication intentional; NEVER reuse this scalar or fund the address; treat as permanently public compromised material."
 }

@@ -1,5 +1,13 @@
 # Cryptanalysis
 
+> **STATUS: experimental research notebook** — contains working
+> demonstrations, one proven formal-group law (PROOF_OF_LAW.md), and
+> several *illustrative* (not production-grade) attack fixtures. Claims are
+> graded per-section: VERIFIED (executed, reproducible) vs ILLUSTRATIVE
+> (demonstrates mechanism at toy scale). Known limitations tracked in
+> README §Status table. Not hardened crypto; do not reuse for real assets.
+
+
 **Educational reference implementations** — a from-scratch elliptic-curve
 cryptanalysis lab in stdlib-only Python, mapping the classical mathematical
 fault-classes of ECC. Each technique is verified end-to-end against public
@@ -49,8 +57,8 @@ guidance; nothing here should secure real systems (see considerations above).
 | `core/atom_miller.py` | Symbolic-cancellation Miller engine (atomic line/vertical bookkeeping) |
 | `core/rescued.py` | Final pairing engine: sequential-chain Miller with l'Hôpital rescues |
 | `attacks/smart_attack.py` | Q_p engine + Smart-descent machinery for anomalous curves (#E = p) |
-| `attacks/gamma_table_smart.py` | **Salvage theorem in action**: corruption-immune poly-time break via descent tabulation |
-| `attacks/mov_break_final.py` | **End-to-end verified MOV break** on a constructed supersingular curve |
+| `attacks/gamma_table_smart.py` | **Salvage theorem in action**: corruption-immunity via O(p) tabulation (principle demo; *slower* asymptotically than rho — see docstring) |
+| `attacks/mov_break_final.py` | MOV break demo (illustrative at small scale; the production-validated variant is `hybrid_mov.py`, 23/23 + 300 stress) |
 | `attacks/hybrid_mov.py` | Hybrid Pohlig–Hellman (2-primary curve-side, odd legs pairing-side) — 23/23 |
 | `attacks/elliptic_cve_recovery.py` | **Reference key-recovery exploit for CVE-2025-14505** (first public implementation) |
 | `audits/audit_struct.py` | Structural audit of deployed curves: orders, j-invariants, Hasse, embedding degrees, GLV |
@@ -119,6 +127,23 @@ python3 campaigns/campaign_rho2.py
 Every demo prints self-verifying checks (public-key re-derivation,
 μ_n membership, bilinearity batteries). Failed checks raise — silence is
 considered a bug.
+
+## Status of claims (external-audit remediation, 2027-01-01)
+
+| Claim | Grading |
+|---|---|
+| EC arithmetic / BSGS / PH correctness | VERIFIED (external re-test: 9,532 generated cases passed) |
+| Hybrid MOV 23/23 | VERIFIED (+300 external stress cases) |
+| Rho collision algebra / √-scaling | VERIFIED |
+| CVE-2025-14505 existence + mechanism | VERIFIED (independent confirmation) |
+| Frobenius law + closed form λ=2A/5 | VERIFIED empirically (dual instruments); proof-sketch = analytical, formal writeup open |
+| Cascade "running proof" | REGRESSION HARNESS — lemmas executable; ≠ formal proof; conclusion-gating fixed after audit |
+| Gamma-table "polynomial" | RELABELED: O(p) preprocessing; principle-demo, not asymptotic advance |
+| Standalone MOV demo | Illustrative: loses 2-primary bit (see hybrid for correct handling) |
+| Smart driver default path | Illustrative of the naive-lift pitfall (that IS its finding); coherent-walk path 12/12; Hensel/canonical-lift = future work |
+| Fund-compromise driver | TOOL in progress: algebra + sweep-input bugs fixed post-audit; end-to-end never live-fired |
+| bandit_scroll.json | Game credentials (reset periodically by design); no host-key pinning used — noted |
+| External-vuln preconditions | Qualifier pass applied (Espressif: flash-write access; wolfSSH: lax callback; RUSTSEC: X25519 primitive unaffected) |
 
 ## Engineering post-mortem (worth reading)
 

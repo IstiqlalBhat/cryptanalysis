@@ -70,13 +70,14 @@ def main():
     npass = sum(1 for _, ok, _ in results if ok)
     print(f'LEMMA TABLEAU: {npass}/{len(results)} VERIFIED  (wall-clock {time.time()-t_all:.1f}s)')
     print()
-    print('PROVEN (machine-checked here):  the four fault-classes collapse ECDLP')
-    print('when their premises hold; the classes occur at measurable population')
-    print('rates; real 2026 fabrics exhibit the acceptance-seams that activate')
-    print('them; the baseline wall for P-256 stands at measured height.')
-    print()
-    print('CONDITIONAL BRIDGE (premise, not verified): standard estates failing')
-    print('to bind curve identities admit activation-by-proxy -> the Cascade.')
+    if npass == len(results):
+        print('PROVEN (this run): the fault-class lemmas executed green here;')
+        print('population rates measured; live-corpus anchors and wall receipts present.')
+        print('CONDITIONAL BRIDGE (premise, not verified): estates failing to bind')
+        print('curve identities admit activation-by-proxy -> the Cascade.')
+    else:
+        print(f'PARTIAL — {len(results)-npass} lemma(s) FAILED; no theorem-status is claimed')
+        print('for failed clauses. Re-run after repairs. (Regression harness, not formal proof.)')
     sys.exit(0 if npass == len(results) else 1)
 
 if __name__ == '__main__':

@@ -8,7 +8,7 @@ Everything from real chain data via public APIs; catalog persisted per chunk.
 import urllib.request, urllib.error, hashlib, json, time, sys, os
 from pathlib import Path
 
-BASE = Path('/var/folders/_j/dtyqy2692xg9qg_9mhhhj0wm0000gn/T/opencode/realtest/crackwave')
+BASE = Path(str(__import__('pathlib').Path(__file__).resolve().parents[1] / 'data'))
 BASE.mkdir(parents=True, exist_ok=True)
 CATALOG = BASE / 'catalog.json'
 PAIRS   = BASE / 'pairs.json'

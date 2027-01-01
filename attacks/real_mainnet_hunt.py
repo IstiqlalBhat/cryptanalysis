@@ -6,7 +6,7 @@ Phase B (lazy): for each REAL detected pair, fetch prevouts, compute real
 """
 import urllib.request, hashlib, json, time, sys
 from pathlib import Path
-sys.path.insert(0, '/Users/istiqlalaurangzeb/Cryptanlysis/core')
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / 'core'')
 
 P  = 2**256 - 2**32 - 977
 Nn = 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEBAAEDCE6AF48A03BBFD25E8CD0364141
@@ -97,7 +97,7 @@ def parse_tx_light(b,i):
     lock=i+4
     return ins, outs, lock, seg
 
-BLOCK_CACHE=Path('/var/folders/_j/dtyqy2692xg9qg_9mhhhj0wm0000gn/T/opencode/realtest/blocks')
+BLOCK_CACHE=Path(str(__import__('pathlib').Path(__file__).resolve().parents[1] / 'data'))
 BLOCK_CACHE.mkdir(exist_ok=True)
 
 def fetch_block(height):
@@ -239,5 +239,5 @@ if __name__=='__main__':
     for pkx,a,b in pairs[:8]:
         print(f"  pubkey {pkx[:24]}… blk{a['block']}&blk{b['block']} r={a['r']:x}")
     json.dump([[pkx,a,b] for pkx,a,b in pairs],
-              open('/var/folders/_j/dtyqy2692xg9qg_9mhhhj0wm0000gn/T/opencode/realtest/real_pairs.json','w'), indent=1)
+              open(str(__import__('pathlib').Path(__file__).resolve().parents[1] / 'data'),'w'), indent=1)
     print('pairs saved -> real_pairs.json (phase B next if >0)')
