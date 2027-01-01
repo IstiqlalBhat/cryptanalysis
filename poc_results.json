@@ -1,0 +1,16 @@
+{
+ "package": "bip-schnorr",
+ "version": "0.6.7",
+ "weekly_dl": 45649,
+ "defect": "lift_x missing x>=p rejection (BIP-340 conformance)",
+ "proven_acceptance": {
+  "input": "x=p+1",
+  "alias": "affineX=1"
+ },
+ "impact_calibration": "LOW: interop divergence; per-key exploitability 2^-223 except crafted small-x keys",
+ "cwe": "CWE-20",
+ "poc_files": [
+  "tests 1-2 executable",
+  "node PoC in session"
+ ]
+}
