@@ -112,8 +112,8 @@ for name, (E, d, ok, j) in res.items():
 print()
 print('='*76)
 print('SECP256K1 GLV ENDOMORPHISM (lambda^2+lambda+1 = 0 mod n?):')
-_, (dk, *_rest) = res.keys(), CURVES['secp256k1']
-pk, nk = dk['p'], CURVES['secp256k1']['n']
+dk = CURVES['secp256k1']
+pk, nk = dk['p'], dk['n']
 assert is_prime(nk) and (nk - 1) % 3 == 0
 lam = pow(2, (nk-1)//3, nk)
 if lam == 1: lam = pow(3, (nk-1)//3, nk)
