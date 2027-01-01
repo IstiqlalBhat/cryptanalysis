@@ -91,17 +91,27 @@ def oppush(b):
     if len(b)<256: return b'\x4c'+bytes([len(b)])+b
     return b'\x4d'+len(b).to_bytes(2,'little')+b
 
+def compact_size(n):
+    if n < 0xfd: return bytes([n])
+    if n <= 0xffff: return b'\xfd'+n.to_bytes(2,'little')
+    if n <= 0xffffffff: return b'\xfe'+n.to_bytes(4,'little')
+    return b'\xff'+n.to_bytes(8,'little')
+
+def serialize_script(b):
+    if not b: return b'\x00'
+    return compact_size(len(b)) + b   # script field = CompactSize length + raw bytes
+
 def tx_serialize(ver, ins, outs, lock=0):
     s=bytearray()
     s+=ver.to_bytes(4,'little')
-    s+=vi_write(len(ins))
+    s+=compact_size(len(ins))
     for prev_h, idx, sscript, seq in ins:
         s+=bytes.fromhex(prev_h)[::-1]+idx.to_bytes(4,'little')
-        s+=oppush(sscript) if sscript else b'\x00'
+        s+=serialize_script(sscript)          # CompactSize, NOT push-opcode
         s+=seq.to_bytes(4,'little')
-    s+=vi_write(len(outs))
+    s+=compact_size(len(outs))
     for val, spk in outs:
-        s+=val.to_bytes(8,'little')+oppush(spk)
+        s+=val.to_bytes(8,'little')+serialize_script(spk)
     s+=lock.to_bytes(4,'little')
     return bytes(s)
 
@@ -121,11 +131,13 @@ def addr2h160(addr):
 def parse_outspk_types(spk): return len(spk)
 
 def sighash_legacy(raw_tx_without_scripts, inputs, vi, script_code, outs, lock, ver=1):
+    """Legacy SIGHASH_ALL: serialized tx includes the 4-byte hash-type suffix
+    (0x01000000) BEFORE double-SHA256 — a frequent omission."""
     ins=[]
     for i,(ph, ix, _scr, sq) in enumerate(inputs):
         ins.append((ph, ix, script_code if i==vi else b'', sq))
-    return int.from_bytes(hashlib.sha256(hashlib.sha256(
-        tx_serialize(ver, ins, outs, lock)).digest()).digest(),'big')
+    ser = tx_serialize(ver, ins, outs, lock) + b'\x01\x00\x00\x00'   # hash-type suffix
+    return int.from_bytes(hashlib.sha256(hashlib.sha256(ser).digest()).digest(),'big')
 
 # ------- real block data (fetch & re-derive full tx for parsing) -------
 def get_tx_raw(txid):

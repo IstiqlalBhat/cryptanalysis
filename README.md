@@ -141,7 +141,7 @@ considered a bug.
 | Gamma-table "polynomial" | RELABELED: O(p) preprocessing; principle-demo, not asymptotic advance |
 | Standalone MOV demo | Illustrative: loses 2-primary bit (see hybrid for correct handling) |
 | Smart driver default path | Illustrative of the naive-lift pitfall (that IS its finding); coherent-walk path 12/12; Hensel/canonical-lift = future work |
-| Fund-compromise driver | TOOL in progress: algebra + sweep-input bugs fixed post-audit; end-to-end never live-fired |
+| Fund-compromise driver | Round-2 (auditor flagged sighash suffix / CompactSize / seq-type): all three fixed + **serialization layer verified vs wire-format vectors** (CompactSize scripts, reversed txid, sighash pre-image includes 0x01000000). End-to-end still never live-fired — blocking: external funding |
 | bandit_scroll.json | Game credentials (reset periodically by design); no host-key pinning used — noted |
 | External-vuln preconditions | Qualifier pass applied (Espressif: flash-write access; wolfSSH: lax callback; RUSTSEC: X25519 primitive unaffected) |
 
