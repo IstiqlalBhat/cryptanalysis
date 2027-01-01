@@ -40,3 +40,28 @@ hardware custody).
 - `attacks/real_mainnet_hunt.py` — epidemic-window cataloguing
 - `/tmp/opencode/realtest/crackwave/catalog.json` — 57k-signature local index (regenerable)
 - `REAL_KEY_PROOF.json` — the real extracted key + proof flags
+
+
+## Appendix: LIVE ON-CHAIN COMPROMISE DRIVER (armed, awaiting one inbound funding tx)
+
+Full kill-chain driver committed: `attacks/live_fund_compromise.py`
+(subcommands gen/claim/utxos/split/crime/extract/sweep/ret; persistent state).
+Purpose: the *complete* fund-moving demonstration on a PUBLIC chain
+(testnet3): victim wallet deliberately emits a real duplicate-nonce
+transaction; attacker re-derives the victim's key from chain data alone,
+sweeps the victim UTXOs USING THE EXTRACTED KEY (funds actually move),
+then returns them (lawful closure). Victim/attacker = our own wallets.
+
+Status: **BLOCKED only on inbound faucet/consolidation funding** —
+coinfaucet.eu throttles repeat programmatic claims (silent drops), and
+mempool.space's testnet4 faucet now requires a logged-in mempool account
+(`invalid_user` from bare API). Addresses armed:
+  V (testnet3): n4XcNcYVy6SuiCUACDp8nqr4wNw2qrn7j8
+  V (testnet4): tb1ql342mu9z2l34svlf48g3947czw06fau22v2nw3
+  A (testnet3): miEzAJqPugEHGLxHbkM6vyx6MPD56KnGag
+
+Meanwhile, everything short of fund movement is PROVEN REAL in this
+repository: mainnet interop (7,237 real sigs), real key extraction from
+real public data (quadruple proof), and the victim-side defective
+spender itself (dup-k across inputs) is exercised as part of the
+extraction evidence chain.
